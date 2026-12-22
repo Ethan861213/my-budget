@@ -427,11 +427,112 @@
         </section>
       </div>
 
+      <!-- ========================================================= -->
+      <!-- TAB 4: 資產負債表與 2027 計畫                              -->
+      <!-- ========================================================= -->
+      <div id="tab-assets" class="hidden space-y-4">
+        <!-- Net Worth Overview Card -->
+        <section class="rounded-3xl p-5 shadow-md text-white bg-gradient-to-br from-slate-800 via-slate-900 to-indigo-950 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-white/80">個人總淨值（零負債基準）</span>
+              <button id="openAssetQuickEditBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 transition">
+                ⚙️ 更新現金/負債
+              </button>
+            </div>
+
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-lg font-semibold text-white/80">NT$</span>
+              <span id="nwTotalAmount" class="text-4xl font-extrabold tracking-tight">258,011</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/15">
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <p class="text-[10px] text-white/75">總資產合計</p>
+                <p class="text-sm font-extrabold mt-0.5">NT$ <span id="nwGrossAssets">258,011</span></p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <p class="text-[10px] text-white/75">總負債合計</p>
+                <p class="text-sm font-extrabold mt-0.5">NT$ <span id="nwLiabilities">0</span></p>
+              </div>
+            </div>
+
+            <!-- BTC Concentration Alert Bar -->
+            <div class="mt-3 bg-amber-500/20 border border-amber-400/30 rounded-2xl px-3 py-2 flex items-center justify-between">
+              <span class="text-[11px] font-bold text-amber-200">⚠️ BTC+MSTR 生態集中度</span>
+              <span id="nwCryptoRatio" class="text-xs font-extrabold text-amber-300">88.9%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Asset Breakdown Bars -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 bg-slate-900 rounded-full inline-block"></span>
+            資產配置結構
+          </h2>
+          <div id="assetAllocationBars" class="space-y-2.5"></div>
+        </section>
+
+        <!-- Holdings List -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-indigo-600 rounded-full inline-block"></span>
+              資產明細（點擊可更新現值）
+            </h2>
+            <span class="text-[11px] text-slate-400">股票/BTC</span>
+          </div>
+
+          <div id="assetHoldingsList" class="space-y-2.5"></div>
+        </section>
+
+        <!-- 2027 Two-Phase Allocation Plan Card -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-emerald-600 rounded-full inline-block"></span>
+              2027 兩階段月薪分配計畫
+            </h2>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">月均 7.5 萬</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-2xl bg-teal-50/70 border border-teal-100">
+              <p class="text-[11px] font-bold text-teal-800 mb-1">階段一：1～4 月</p>
+              <p class="text-[10px] text-teal-600 font-medium mb-2">衝刺緊急預備金</p>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div class="flex justify-between"><span>房租+電費</span><strong>12,800</strong></div>
+                <div class="flex justify-between"><span>刷卡上限</span><strong>21,071</strong></div>
+                <div class="flex justify-between text-teal-700"><span>預備金</span><strong>33,000</strong></div>
+                <div class="flex justify-between text-indigo-700"><span>大盤 ETF</span><strong>8,000</strong></div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+              <p class="text-[11px] font-bold text-indigo-800 mb-1">階段二：5～12 月</p>
+              <p class="text-[10px] text-indigo-600 font-medium mb-2">全力分散放大資產</p>
+              <div class="space-y-1 text-[11px] text-slate-700">
+                <div class="flex justify-between"><span>房租+電費</span><strong>12,800</strong></div>
+                <div class="flex justify-between"><span>刷卡上限</span><strong>21,071</strong></div>
+                <div class="flex justify-between text-slate-400"><span>預備金</span><strong>0</strong></div>
+                <div class="flex justify-between text-indigo-700"><span>大盤 ETF</span><strong>41,000</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-[11px] text-slate-600 leading-relaxed">
+            <strong class="text-slate-800">2027 年底預估（不計漲跌）：</strong> 現金達 <strong class="text-teal-700">NT$ 132,000 (17.6%)</strong>、非加密股票/ETF 達 <strong class="text-indigo-700">NT$ 388,605 (51.8%)</strong>，BTC+MSTR 佔比自然稀釋至 <strong class="text-amber-600">30.6%</strong>，總淨值目標 <strong class="text-slate-900">NT$ 750,011</strong>。
+          </div>
+        </section>
+      </div>
+
     </main>
 
     <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-      <div class="grid grid-cols-3 gap-1">
+      <div class="grid grid-cols-4 gap-1">
         <button type="button" data-tab="expenses" class="nav-btn active flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-900 bg-slate-100 font-bold transition">
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
@@ -443,7 +544,7 @@
           <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
           </svg>
-          <span class="text-[11px]">緊急預備金</span>
+          <span class="text-[11px]">預備金</span>
         </button>
 
         <button type="button" data-tab="dca" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium transition">
@@ -451,6 +552,14 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
           </svg>
           <span class="text-[11px]">定期定額</span>
+        </button>
+
+        <button type="button" data-tab="assets" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+          </svg>
+          <span class="text-[11px]">資產負債</span>
         </button>
       </div>
     </nav>
@@ -596,10 +705,55 @@
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
-    通知
+  <!-- Modal 7: Edit Asset Cash / Liabilities -->
+  <div id="assetQuickEditModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">更新現金、BTC單價與負債</h3>
+        <button type="button" data-close-modal="assetQuickEditModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="assetQuickEditForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">銀行現金總餘額 (NT$)</label>
+          <input id="editAssetCash" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">BTC 單顆台幣價格 (NT$/BTC)</label>
+          <input id="editBtcPrice" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">總負債餘額（貸款/未繳卡費）(NT$)</label>
+          <input id="editLiabilities" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-bold mt-2">儲存並重新計算淨值</button>
+      </form>
+    </div>
   </div>
+
+  <!-- Modal 8: Edit Single Holding Value -->
+  <div id="holdingEditModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="holdingEditTitle" class="text-base font-bold text-slate-900">更新資產現值</h3>
+        <button type="button" data-close-modal="holdingEditModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="holdingEditForm" class="space-y-3">
+        <input type="hidden" id="editingHoldingId" value="" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">目前現值 (NT$)</label>
+          <input id="editHoldingValue" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">買入總成本 (NT$)</label>
+          <input id="editHoldingCost" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold mt-2">更新此標的</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-lg pointer-events-none opacity-0 translate-y-2 transition-all duration-200 whitespace-nowrap"></div>
 
   <script>
     /**
@@ -627,6 +781,21 @@
           { id: 't_us_etf', name: 'VOO / VT（美股 ETF）', amount: 2800, day: 16 }
         ],
         records: []
+      },
+      // Tab 4: 資產負債表（2026 年底最終修正基準）
+      assets: {
+        cash: 0,
+        liabilities: 0,
+        btcQty: 0.13848886,
+        btcPrice: 1505539,
+        holdings: [
+          { id: 'h_mstr', group: '美股', name: 'MSTR', value: 20906, cost: 30952 },
+          { id: 'h_nvda', group: '美股', name: 'NVDA', value: 2557, cost: 3294 },
+          { id: 'h_vxus', group: '美股', name: 'VXUS', value: 2542, cost: 2813 },
+          { id: 'h_0050', group: '台股', name: '0050', value: 7678, cost: 7347 },
+          { id: 'h_00830', group: '台股', name: '00830', value: 940, cost: 939 },
+          { id: 'h_009829', group: '台股', name: '009829', value: 14888, cost: 17260 }
+        ]
       }
     };
 
@@ -654,7 +823,10 @@
               monthlyBudget: parsed.dca?.monthlyBudget ?? DEFAULT_STATE.dca.monthlyBudget,
               targets: Array.isArray(parsed.dca?.targets) ? parsed.dca.targets : [...DEFAULT_STATE.dca.targets],
               records: Array.isArray(parsed.dca?.records) ? parsed.dca.records : []
-            }
+            },
+            assets: parsed.assets && Array.isArray(parsed.assets.holdings)
+              ? parsed.assets
+              : JSON.parse(JSON.stringify(DEFAULT_STATE.assets))
           };
         }
         // Fallback migration from previous single-tab version
@@ -732,7 +904,8 @@
     const TAB_HEADERS = {
       expenses: { title: '日常記帳（刷卡控管）', color: 'bg-slate-900' },
       emergency: { title: '緊急預備金進度', color: 'bg-teal-600' },
-      dca: { title: '定期定額投資紀錄', color: 'bg-indigo-600' }
+      dca: { title: '定期定額投資紀錄', color: 'bg-indigo-600' },
+      assets: { title: '個人資產負債表', color: 'bg-slate-800' }
     };
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -743,7 +916,7 @@
         document.getElementById('tab-expenses').classList.toggle('hidden', target !== 'expenses');
         document.getElementById('tab-emergency').classList.toggle('hidden', target !== 'emergency');
         document.getElementById('tab-dca').classList.toggle('hidden', target !== 'dca');
-
+        document.getElementById('tab-assets').classList.toggle('hidden', target !== 'assets');
         const h = TAB_HEADERS[target];
         document.getElementById('headerTitle').textContent = h.title;
         document.getElementById('headerIconBox').className = `w-9 h-9 rounded-xl ${h.color} text-white flex items-center justify-center shadow-sm transition-colors`;
@@ -1259,6 +1432,126 @@
       showToast('已更新每月定期定額預算');
     });
 
+    // ================= TAB 4: ASSETS & BALANCE SHEET =================
+    function renderAssets() {
+      const a = appState.assets;
+      const btcValue = Math.round(a.btcQty * a.btcPrice);
+      const usValue = a.holdings.filter(h => h.group === '美股').reduce((s, h) => s + h.value, 0);
+      const twValue = a.holdings.filter(h => h.group === '台股').reduce((s, h) => s + h.value, 0);
+      const mstrVal = a.holdings.find(h => h.id === 'h_mstr')?.value || 0;
+
+      const grossAssets = a.cash + btcValue + usValue + twValue;
+      const netWorth = grossAssets - a.liabilities;
+      const cryptoExposed = btcValue + mstrVal;
+      const cryptoRatio = grossAssets > 0 ? ((cryptoExposed / grossAssets) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('nwTotalAmount').textContent = formatNum(netWorth);
+      document.getElementById('nwGrossAssets').textContent = formatNum(grossAssets);
+      document.getElementById('nwLiabilities').textContent = formatNum(a.liabilities);
+      document.getElementById('nwCryptoRatio').textContent = `${cryptoRatio}%`;
+
+      // Allocation bars
+      const bars = [
+        { label: '銀行現金', val: a.cash, color: 'bg-teal-500' },
+        { label: '加密貨幣 (BTC)', val: btcValue, color: 'bg-amber-500' },
+        { label: '美股部位', val: usValue, color: 'bg-indigo-500' },
+        { label: '台股部位', val: twValue, color: 'bg-sky-500' }
+      ];
+      document.getElementById('assetAllocationBars').innerHTML = bars.map(item => {
+        const pct = grossAssets > 0 ? ((item.val / grossAssets) * 100).toFixed(1) : '0.0';
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+              <span>${item.label}</span>
+              <span>NT$ ${formatNum(item.val)} <span class="text-slate-400 font-medium">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="progress-bar-fill h-full ${item.color} rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Holdings List (BTC row + Stock rows)
+      const btcHtml = `
+        <div onclick="document.getElementById('openAssetQuickEditBtn').click()" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-200 text-amber-800">加密貨幣</span>
+              <span class="text-sm font-bold text-slate-800">BTC 比特幣</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">${a.btcQty} 顆 × NT$ ${formatNum(a.btcPrice)}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-extrabold text-slate-900">NT$ ${formatNum(btcValue)}</p>
+            <p class="text-[10px] text-amber-700 font-bold">點此調整單價</p>
+          </div>
+        </div>`;
+
+      const stocksHtml = a.holdings.map(h => {
+        const pl = h.value - h.cost;
+        const roi = h.cost > 0 ? ((pl / h.cost) * 100).toFixed(2) : '0.00';
+        const isPos = pl >= 0;
+        return `
+          <div onclick="openEditHolding('${h.id}')" class="p-3 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-100 active:scale-[0.99] transition">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${h.group === '美股' ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-sky-700'}">${h.group}</span>
+                <span class="text-sm font-bold text-slate-800">${escapeHtml(h.name)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">成本 NT$ ${formatNum(h.cost)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-sm font-extrabold text-slate-900">NT$ ${formatNum(h.value)}</p>
+              <p class="text-[11px] font-bold ${isPos ? 'text-emerald-600' : 'text-rose-600'}">${isPos ? '+' : ''}${formatNum(pl)} (${isPos ? '+' : ''}${roi}%)</p>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('assetHoldingsList').innerHTML = btcHtml + stocksHtml;
+    }
+
+    document.getElementById('openAssetQuickEditBtn').addEventListener('click', () => {
+      document.getElementById('editAssetCash').value = appState.assets.cash;
+      document.getElementById('editBtcPrice').value = appState.assets.btcPrice;
+      document.getElementById('editLiabilities').value = appState.assets.liabilities;
+      openModal('assetQuickEditModal');
+    });
+
+    document.getElementById('assetQuickEditForm').addEventListener('submit', e => {
+      e.preventDefault();
+      appState.assets.cash = Math.max(0, parseInt(document.getElementById('editAssetCash').value, 10) || 0);
+      appState.assets.btcPrice = Math.max(0, parseInt(document.getElementById('editBtcPrice').value, 10) || 0);
+      appState.assets.liabilities = Math.max(0, parseInt(document.getElementById('editLiabilities').value, 10) || 0);
+      saveState();
+      closeModal('assetQuickEditModal');
+      renderAssets();
+      showToast('已更新總資產與負債數據');
+    });
+
+    window.openEditHolding = function(id) {
+      const h = appState.assets.holdings.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById('holdingEditTitle').textContent = `更新 ${h.name} 現值與成本`;
+      document.getElementById('editingHoldingId').value = h.id;
+      document.getElementById('editHoldingValue').value = h.value;
+      document.getElementById('editHoldingCost').value = h.cost;
+      openModal('holdingEditModal');
+    };
+
+    document.getElementById('holdingEditForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editingHoldingId').value;
+      const idx = appState.assets.holdings.findIndex(x => x.id === id);
+      if (idx > -1) {
+        appState.assets.holdings[idx].value = Math.max(0, parseInt(document.getElementById('editHoldingValue').value, 10) || 0);
+        appState.assets.holdings[idx].cost = Math.max(0, parseInt(document.getElementById('editHoldingCost').value, 10) || 0);
+      }
+      saveState();
+      closeModal('holdingEditModal');
+      renderAssets();
+      showToast('已更新標的現值與損益');
+    });
+
     // ================= BACKUP / RESTORE (JSON) =================
     document.getElementById('openBackupBtn').addEventListener('click', () => openModal('backupModal'));
 
@@ -1308,6 +1601,7 @@
       renderExpenses();
       renderEmergency();
       renderDca();
+      renderAssets();
     }
 
     // Boot
