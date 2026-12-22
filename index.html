@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>個人財務管理中心</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f1f5f9;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .progress-bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-item { animation: fadeSlideIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex justify-center">
+
+  <!-- Main Mobile Container -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-xl flex flex-col relative pb-24">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-30 border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div id="headerIconBox" class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerTitle" class="text-base font-bold text-slate-900 leading-tight">日常記帳（刷卡控管）</h1>
+          <p id="currentMonthLabel" class="text-[11px] text-slate-500 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Backup / Restore Button -->
+        <button
+          id="openBackupBtn"
+          type="button"
+          title="備份 / 還原資料"
+          aria-label="備份 / 還原資料"
+          class="h-9 px-2.5 rounded-full bg-indigo-50 hover:bg-indigo-100 active:scale-95 transition flex items-center gap-1 text-indigo-700 text-xs font-bold"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <span>備份</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="px-4 pt-4 flex-1">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: 日常記帳（刷卡控管）                                 -->
+      <!-- ========================================================= -->
+      <div id="tab-expenses" class="space-y-4">
+        <!-- Overview Dashboard Card -->
+        <section id="overviewCard" class="rounded-3xl p-5 shadow-md text-white transition-colors duration-300 bg-emerald-600 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-white/85 tracking-wide">本月剩餘可花總額</span>
+              <span id="statusBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">額度充裕</span>
+            </div>
+
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-lg font-semibold text-white/85">NT$</span>
+              <span id="remainingAmount" class="text-4xl font-extrabold tracking-tight">21,071</span>
+            </div>
+
+            <div id="overbudgetWarning" class="hidden mt-2 bg-red-900/40 border border-white/25 rounded-xl px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <span id="overbudgetText">已超過本月可支配預算！</span>
+            </div>
+
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-medium text-white/90 mb-1.5">
+                <span>已花 NT$ <strong id="totalSpent">0</strong> / 預算 <span id="totalBudget">21,071</span></span>
+                <span id="usedPercentLabel">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                <div id="totalProgressBar" class="progress-bar-fill h-full bg-white rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between">
+              <div class="flex items-center gap-1.5 text-xs text-white/90 font-medium">
+                <span>💳</span>
+                <span>本月信用卡累計刷卡</span>
+              </div>
+              <span class="text-sm font-bold tracking-tight">NT$ <span id="creditCardTotal">0</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Budget Cards Header -->
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-xs font-bold text-slate-500">分類預算控管</h2>
+          <button id="openBudgetSettingsBtn" type="button" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+            編輯預算
+          </button>
+        </div>
+
+        <!-- 3 Category Progress Cards -->
+        <section class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">日常餐費</span>
+                <span class="text-sm">🍱</span>
+              </div>
+              <p class="text-[11px] text-slate-400">剩餘</p>
+              <p id="foodRemaining" class="text-sm font-extrabold text-emerald-600 tracking-tight">9,000</p>
+            </div>
+            <div class="mt-2.5">
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1">
+                <div id="foodBar" class="progress-bar-fill h-full bg-orange-400 rounded-full" style="width: 0%"></div>
+              </div>
+              <p class="text-[10px] text-slate-500 font-medium truncate"><span id="foodSpent">0</span> / <span id="foodBudget">9,000</span></p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">生活支出</span>
+                <span class="text-sm">🛍️</span>
+              </div>
+              <p class="text-[11px] text-slate-400">剩餘</p>
+              <p id="livingRemaining" class="text-sm font-extrabold text-emerald-600 tracking-tight">6,860</p>
+            </div>
+            <div class="mt-2.5">
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1">
+                <div id="livingBar" class="progress-bar-fill h-full bg-sky-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <p class="text-[10px] text-slate-500 font-medium truncate"><span id="livingSpent">0</span> / <span id="livingBudget">6,860</span></p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-slate-700">娛樂</span>
+                <span class="text-sm">🎮</span>
+              </div>
+              <p class="text-[11px] text-slate-400">剩餘</p>
+              <p id="funRemaining" class="text-sm font-extrabold text-emerald-600 tracking-tight">5,211</p>
+            </div>
+            <div class="mt-2.5">
+              <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-1">
+                <div id="funBar" class="progress-bar-fill h-full bg-violet-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <p class="text-[10px] text-slate-500 font-medium truncate"><span id="funSpent">0</span> / <span id="funBudget">5,211</span></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Add Expense Form -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-slate-900 rounded-full inline-block"></span>
+              快速記一筆
+            </h2>
+            <span class="text-[11px] text-slate-400">不含房租 / 儲蓄 / 投資</span>
+          </div>
+
+          <form id="expenseForm" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-cat="food" class="cat-btn active py-2 px-2 rounded-2xl border-2 border-orange-400 bg-orange-50 text-orange-700 font-bold text-xs flex flex-col items-center gap-0.5 transition active:scale-95">
+                <span class="text-lg">🍱</span><span>日常餐費</span>
+              </button>
+              <button type="button" data-cat="living" class="cat-btn py-2 px-2 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-600 font-bold text-xs flex flex-col items-center gap-0.5 transition active:scale-95">
+                <span class="text-lg">🛍️</span><span>生活支出</span>
+              </button>
+              <button type="button" data-cat="fun" class="cat-btn py-2 px-2 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-600 font-bold text-xs flex flex-col items-center gap-0.5 transition active:scale-95">
+                <span class="text-lg">🎮</span><span>娛樂</span>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
+              <button type="button" data-pay="credit" class="pay-btn active py-2 rounded-xl bg-white text-indigo-600 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>💳</span> 信用卡刷卡
+              </button>
+              <button type="button" data-pay="cash" class="pay-btn py-2 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>💵</span> 現金 / 轉帳
+              </button>
+            </div>
+
+            <div>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-slate-400 font-bold text-base">NT$</span>
+                <input id="amountInput" type="number" inputmode="numeric" min="1" step="1" placeholder="輸入金額" required class="w-full pl-14 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" />
+                <button id="clearAmountBtn" type="button" class="hidden absolute right-3 w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold items-center justify-center">✕</button>
+              </div>
+              <div class="grid grid-cols-4 gap-2 mt-2">
+                <button type="button" data-add="100" class="quick-add-btn py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition">+100</button>
+                <button type="button" data-add="150" class="quick-add-btn py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition">+150</button>
+                <button type="button" data-add="300" class="quick-add-btn py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition">+300</button>
+                <button type="button" data-add="500" class="quick-add-btn py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs font-bold transition">+500</button>
+              </div>
+            </div>
+
+            <input id="noteInput" type="text" maxlength="30" placeholder="備註（選填，如：午餐便當、加油、聚餐）" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:bg-white transition" />
+
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+              新增花費
+            </button>
+          </form>
+        </section>
+
+        <!-- Expense List & Filter Section -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-indigo-500 rounded-full inline-block"></span>
+              近期明細 (<span id="recordCount">0</span>)
+            </h2>
+            <button id="resetMonthBtn" type="button" class="text-[11px] font-bold text-rose-500 hover:text-rose-600 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 transition active:scale-95">
+              清空本月紀錄
+            </button>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-2">
+            <button type="button" data-filter="all" class="filter-btn active shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition">全部</button>
+            <button type="button" data-filter="food" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">日常餐費</button>
+            <button type="button" data-filter="living" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">生活支出</button>
+            <button type="button" data-filter="fun" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition">娛樂</button>
+            <button type="button" data-filter="credit" class="filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 transition">💳 僅看刷卡</button>
+          </div>
+
+          <ul id="expenseList" class="divide-y divide-slate-100"></ul>
+
+          <div id="emptyExpenseState" class="py-8 text-center">
+            <div class="text-3xl mb-2">✨</div>
+            <p class="text-sm font-bold text-slate-600">目前還沒有消費紀錄</p>
+            <p class="text-xs text-slate-400 mt-1">在上方快速記一筆，即時掌握剩餘額度</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: 緊急預備金                                          -->
+      <!-- ========================================================= -->
+      <div id="tab-emergency" class="hidden space-y-4">
+        <!-- Emergency Goal Overview Card -->
+        <section class="rounded-3xl p-5 shadow-md text-white bg-gradient-to-br from-teal-600 to-cyan-700 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-white/85">緊急預備金目前累積</span>
+              <button id="openEmgSettingsBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 transition flex items-center gap-1">
+                ⚙️ 修改目標
+              </button>
+            </div>
+
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-lg font-semibold text-white/85">NT$</span>
+              <span id="emgCurrentAmount" class="text-4xl font-extrabold tracking-tight">0</span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-4">
+              <div class="flex justify-between text-xs font-medium text-white/90 mb-1.5">
+                <span>目標 NT$ <strong id="emgTargetDisplay">130,800</strong></span>
+                <span id="emgPercentLabel" class="font-bold">0%</span>
+              </div>
+              <div class="w-full h-3 bg-black/20 rounded-full overflow-hidden">
+                <div id="emgProgressBar" class="progress-bar-fill h-full bg-white rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Key Metrics Grid -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/20">
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <p class="text-[10px] text-white/80">距離目標還差</p>
+                <p class="text-sm font-extrabold mt-0.5">NT$ <span id="emgRemainingGoal">130,800</span></p>
+              </div>
+              <div class="bg-white/10 rounded-2xl p-2.5">
+                <p class="text-[10px] text-white/80">預估達標時間（月存 <span id="emgMonthlyDisplay">10,422</span>）</p>
+                <p id="emgMonthsLeft" class="text-sm font-extrabold mt-0.5">約 13 個月</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Deposit / Withdraw Operation Form -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 bg-teal-600 rounded-full inline-block"></span>
+            存入 / 提領操作
+          </h2>
+
+          <form id="emgForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl">
+              <button type="button" data-emg-type="deposit" class="emg-type-btn active py-2 rounded-xl bg-white text-teal-700 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>➕</span> 存入預備金
+              </button>
+              <button type="button" data-emg-type="withdraw" class="emg-type-btn py-2 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>➖</span> 緊急提領
+              </button>
+            </div>
+
+            <div class="relative flex items-center">
+              <span class="absolute left-4 text-slate-400 font-bold text-base">NT$</span>
+              <input id="emgAmountInput" type="number" inputmode="numeric" min="1" required placeholder="輸入金額" class="w-full pl-14 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-extrabold text-slate-900 placeholder:text-slate-300 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition" />
+            </div>
+
+            <!-- Quick preset buttons for emergency fund -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" id="emgQuickMonthlyBtn" class="py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold transition">+本月提撥</button>
+              <button type="button" data-emg-add="5000" class="emg-quick-add py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+5,000</button>
+              <button type="button" data-emg-add="10000" class="emg-quick-add py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">+10,000</button>
+            </div>
+
+            <input id="emgNoteInput" type="text" maxlength="30" placeholder="備註（例如：本月提撥、富胖達獎金加碼、醫療急用）" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:bg-white transition" />
+
+            <button id="emgSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-sm shadow-md transition">
+              確認存入
+            </button>
+          </form>
+        </section>
+
+        <!-- Emergency History List -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 bg-cyan-600 rounded-full inline-block"></span>
+            變動紀錄 (<span id="emgRecordCount">0</span>)
+          </h2>
+          <ul id="emgList" class="divide-y divide-slate-100"></ul>
+          <div id="emptyEmgState" class="py-8 text-center">
+            <div class="text-3xl mb-2">🛡️</div>
+            <p class="text-sm font-bold text-slate-600">尚無預備金變動紀錄</p>
+            <p class="text-xs text-slate-400 mt-1">開始存入你的第一筆安全網吧！</p>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: 定期定額                                            -->
+      <!-- ========================================================= -->
+      <div id="tab-dca" class="hidden space-y-4">
+        <!-- DCA Overview Card -->
+        <section class="rounded-3xl p-5 shadow-md text-white bg-gradient-to-br from-indigo-600 to-violet-700 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-white/85">累計總投入本金</span>
+              <button id="openDcaBudgetBtn" type="button" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 hover:bg-white/30 transition">
+                ⚙️ 月預算設定
+              </button>
+            </div>
+
+            <div class="mt-1.5 flex items-baseline gap-1.5">
+              <span class="text-lg font-semibold text-white/85">NT$</span>
+              <span id="dcaTotalInvested" class="text-4xl font-extrabold tracking-tight">0</span>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-white/75">本月已扣款金額</p>
+                <p class="text-base font-extrabold mt-0.5">NT$ <span id="dcaMonthInvested">0</span></p>
+              </div>
+              <div class="text-right">
+                <p class="text-white/75">每月定期定額總預算</p>
+                <p class="text-base font-extrabold mt-0.5">NT$ <span id="dcaBudgetDisplay">7,800</span></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DCA Targets List -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-1.5 h-4 bg-indigo-600 rounded-full inline-block"></span>
+              投資標的清單
+            </h2>
+            <button id="openAddTargetBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 active:scale-95 transition">
+              + 新增標的
+            </button>
+          </div>
+
+          <div id="dcaTargetsList" class="space-y-2.5"></div>
+          <div id="emptyTargetsState" class="hidden py-6 text-center text-xs text-slate-400">
+            目前沒有投資標的，請點右上角「+ 新增標的」
+          </div>
+        </section>
+
+        <!-- DCA History Records -->
+        <section class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span class="w-1.5 h-4 bg-violet-600 rounded-full inline-block"></span>
+            歷史扣款紀錄 (<span id="dcaRecordCount">0</span>)
+          </h2>
+          <ul id="dcaHistoryList" class="divide-y divide-slate-100"></ul>
+          <div id="emptyDcaHistoryState" class="py-8 text-center">
+            <div class="text-3xl mb-2">📈</div>
+            <p class="text-sm font-bold text-slate-600">尚無扣款紀錄</p>
+            <p class="text-xs text-slate-400 mt-1">點擊上方標的的「本月已扣款」即可自動累加本金</p>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 z-40 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-3 gap-1">
+        <button type="button" data-tab="expenses" class="nav-btn active flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-900 bg-slate-100 font-bold transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+          </svg>
+          <span class="text-[11px]">日常記帳</span>
+        </button>
+
+        <button type="button" data-tab="emergency" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <span class="text-[11px]">緊急預備金</span>
+        </button>
+
+        <button type="button" data-tab="dca" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium transition">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+          </svg>
+          <span class="text-[11px]">定期定額</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal 1: Expense Budgets Settings -->
+  <div id="budgetSettingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">編輯每月可支配預算</h3>
+        <button type="button" data-close-modal="budgetSettingsModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="budgetSettingsForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🍱 日常餐費預算 (NT$)</label>
+          <input id="settingFood" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🛍️ 生活支出預算 (NT$)</label>
+          <input id="settingLiving" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">🎮 娛樂預算 (NT$)</label>
+          <input id="settingFun" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div class="pt-2 flex items-center justify-between text-xs text-slate-600 font-bold border-t border-slate-100">
+          <span>總預算合計：</span>
+          <span class="text-base text-slate-900">NT$ <span id="settingTotalPreview">21,071</span></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2">
+          <button id="restoreBudgetDefaultBtn" type="button" class="py-3 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">恢復預設</button>
+          <button type="submit" class="py-3 rounded-xl bg-slate-900 text-white text-xs font-bold">儲存預算</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Emergency Fund Settings -->
+  <div id="emgSettingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">緊急預備金目標設定</h3>
+        <button type="button" data-close-modal="emgSettingsModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="emgSettingsForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">目標總金額 (NT$)</label>
+          <input id="settingEmgTarget" type="number" inputmode="numeric" min="1000" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+          <p class="text-[11px] text-slate-400 mt-1">預設 6 個月基本生活費（房租電費 12,800 + 餐費 9,000）× 6</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">每月預計提撥金額 (NT$)</label>
+          <input id="settingEmgMonthly" type="number" inputmode="numeric" min="100" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 text-white text-xs font-bold mt-2">儲存目標設定</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: DCA Budget Settings -->
+  <div id="dcaBudgetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">定期定額月預算設定</h3>
+        <button type="button" data-close-modal="dcaBudgetModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="dcaBudgetForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">每月總投資預算 (NT$)</label>
+          <input id="settingDcaBudget" type="number" inputmode="numeric" min="0" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold">儲存設定</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add / Edit DCA Target -->
+  <div id="dcaTargetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="dcaTargetModalTitle" class="text-base font-bold text-slate-900">新增投資標的</h3>
+        <button type="button" data-close-modal="dcaTargetModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <form id="dcaTargetForm" class="space-y-3">
+        <input type="hidden" id="editingTargetId" value="" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">標的名稱</label>
+          <input id="targetNameInput" type="text" required placeholder="例如：0050 / 006208（台股大盤）" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">每月扣款金額 (NT$)</label>
+            <input id="targetAmountInput" type="number" inputmode="numeric" min="100" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">每月扣款日 (1-31)</label>
+            <input id="targetDayInput" type="number" inputmode="numeric" min="1" max="31" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 text-white text-xs font-bold mt-2">儲存標的</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Backup & Restore (JSON) -->
+  <div id="backupModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-sm p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900">備份與還原所有資料</h3>
+        <button type="button" data-close-modal="backupModal" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+        資料平時儲存在手機瀏覽器內。建議每月底點擊「匯出備份檔」保存一份 JSON 檔案，換手機或清除快取後就能一鍵還原三個分頁的所有紀錄。
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="exportJsonBtn" type="button" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+          匯出 JSON 備份檔（下載）
+        </button>
+
+        <label class="w-full py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+          匯入 JSON 備份檔（還原）
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Confirm Reset Month Expenses -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-xl mb-3">🧹</div>
+      <h3 class="text-base font-bold text-slate-900 mb-1">確定清空本月消費紀錄？</h3>
+      <p class="text-xs text-slate-500 mb-5">僅會清空「日常記帳」分頁的花費，緊急預備金與定期定額資料會完整保留。</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-close-modal="confirmModal" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">取消</button>
+        <button id="executeResetBtn" type="button" class="py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold">確定清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+    通知
+  </div>
+
+  <script>
+    /**
+     * 個人財務管理中心（單頁應用程式）
+     * 包含：1. 日常記帳（刷卡控管） 2. 緊急預備金 3. 定期定額
+     * 支援 localStorage 自動儲存與全站 JSON 匯出/匯入備份
+     */
+    const STORAGE_KEY = 'personal_finance_hub_v2';
+
+    const DEFAULT_STATE = {
+      // Tab 1: 日常記帳
+      budgets: { food: 9000, living: 6860, fun: 5211 },
+      expenses: [],
+      // Tab 2: 緊急預備金
+      emergency: {
+        target: 130800,
+        monthlyPlan: 10422,
+        records: []
+      },
+      // Tab 3: 定期定額
+      dca: {
+        monthlyBudget: 7800,
+        targets: [
+          { id: 't_tw_etf', name: '0050 / 006208（台股大盤 ETF）', amount: 5000, day: 6 },
+          { id: 't_us_etf', name: 'VOO / VT（美股 ETF）', amount: 2800, day: 16 }
+        ],
+        records: []
+      }
+    };
+
+    const CATEGORY_META = {
+      food: { label: '日常餐費', icon: '🍱', badgeClass: 'bg-orange-100 text-orange-700', activeBtnClass: 'border-orange-400 bg-orange-50 text-orange-700' },
+      living: { label: '生活支出', icon: '🛍️', badgeClass: 'bg-sky-100 text-sky-700', activeBtnClass: 'border-sky-400 bg-sky-50 text-sky-700' },
+      fun: { label: '娛樂', icon: '🎮', badgeClass: 'bg-violet-100 text-violet-700', activeBtnClass: 'border-violet-400 bg-violet-50 text-violet-700' }
+    };
+
+    // Load or migrate existing v1 data seamlessly
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            budgets: parsed.budgets || { ...DEFAULT_STATE.budgets },
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+            emergency: {
+              target: parsed.emergency?.target ?? DEFAULT_STATE.emergency.target,
+              monthlyPlan: parsed.emergency?.monthlyPlan ?? DEFAULT_STATE.emergency.monthlyPlan,
+              records: Array.isArray(parsed.emergency?.records) ? parsed.emergency.records : []
+            },
+            dca: {
+              monthlyBudget: parsed.dca?.monthlyBudget ?? DEFAULT_STATE.dca.monthlyBudget,
+              targets: Array.isArray(parsed.dca?.targets) ? parsed.dca.targets : [...DEFAULT_STATE.dca.targets],
+              records: Array.isArray(parsed.dca?.records) ? parsed.dca.records : []
+            }
+          };
+        }
+        // Fallback migration from previous single-tab version
+        const oldBudgets = localStorage.getItem('daily_tracker_budgets_v1');
+        const oldExpenses = localStorage.getItem('daily_tracker_expenses_v1');
+        const state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        if (oldBudgets) state.budgets = JSON.parse(oldBudgets);
+        if (oldExpenses) state.expenses = JSON.parse(oldExpenses);
+        return state;
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('儲存失敗，瀏覽器空間不足');
+      }
+    }
+
+    let appState = loadState();
+    let activeTab = 'expenses';
+    let selectedCategory = 'food';
+    let selectedPayment = 'credit';
+    let currentFilter = 'all';
+    let selectedEmgType = 'deposit';
+    let toastTimer = null;
+
+    // Utils
+    const formatNum = n => Number(n).toLocaleString('zh-TW');
+    const escapeHtml = str => String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const formatDateTime = iso => {
+      const d = new Date(iso);
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    };
+    const isCurrentMonth = iso => {
+      const d = new Date(iso);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+    document.querySelectorAll('[data-close-modal]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+    });
+
+    // Header date
+    const nowDate = new Date();
+    document.getElementById('currentMonthLabel').textContent = `${nowDate.getFullYear()} 年 ${nowDate.getMonth() + 1} 月財務控管`;
+
+    // ================= TAB SWITCHING =================
+    const TAB_HEADERS = {
+      expenses: { title: '日常記帳（刷卡控管）', color: 'bg-slate-900' },
+      emergency: { title: '緊急預備金進度', color: 'bg-teal-600' },
+      dca: { title: '定期定額投資紀錄', color: 'bg-indigo-600' }
+    };
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        activeTab = target;
+
+        document.getElementById('tab-expenses').classList.toggle('hidden', target !== 'expenses');
+        document.getElementById('tab-emergency').classList.toggle('hidden', target !== 'emergency');
+        document.getElementById('tab-dca').classList.toggle('hidden', target !== 'dca');
+
+        const h = TAB_HEADERS[target];
+        document.getElementById('headerTitle').textContent = h.title;
+        document.getElementById('headerIconBox').className = `w-9 h-9 rounded-xl ${h.color} text-white flex items-center justify-center shadow-sm transition-colors`;
+
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          const isActive = b.dataset.tab === target;
+          b.className = isActive
+            ? 'nav-btn active flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-900 bg-slate-100 font-bold transition'
+            : 'nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-medium transition';
+        });
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // ================= TAB 1: EXPENSES =================
+    function renderExpenses() {
+      const b = appState.budgets;
+      const totalBudget = b.food + b.living + b.fun;
+      const spent = { food: 0, living: 0, fun: 0 };
+      let totalSpent = 0, creditSpent = 0;
+
+      appState.expenses.forEach(item => {
+        if (spent[item.category] !== undefined) spent[item.category] += item.amount;
+        totalSpent += item.amount;
+        if (item.payment === 'credit') creditSpent += item.amount;
+      });
+
+      const remaining = totalBudget - totalSpent;
+      const usedPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
+
+      document.getElementById('remainingAmount').textContent = formatNum(remaining);
+      document.getElementById('totalSpent').textContent = formatNum(totalSpent);
+      document.getElementById('totalBudget').textContent = formatNum(totalBudget);
+      document.getElementById('usedPercentLabel').textContent = `${usedPct}%`;
+      document.getElementById('totalProgressBar').style.width = `${Math.min(usedPct, 100)}%`;
+      document.getElementById('creditCardTotal').textContent = formatNum(creditSpent);
+
+      const card = document.getElementById('overviewCard');
+      const badge = document.getElementById('statusBadge');
+      const warn = document.getElementById('overbudgetWarning');
+      const warnText = document.getElementById('overbudgetText');
+      card.classList.remove('bg-emerald-600', 'bg-amber-500', 'bg-rose-600');
+
+      if (usedPct > 100) {
+        card.classList.add('bg-rose-600');
+        badge.textContent = '已超支警示';
+        warnText.textContent = `已超過本月預算 NT$ ${formatNum(Math.abs(remaining))}！請暫停非必要刷卡。`;
+        warn.classList.remove('hidden');
+      } else if (usedPct >= 80) {
+        card.classList.add('bg-amber-500');
+        badge.textContent = '超過 80% 警告';
+        warnText.textContent = `已使用達 ${usedPct}%，請放慢消費步調。`;
+        warn.classList.remove('hidden');
+      } else {
+        card.classList.add('bg-emerald-600');
+        badge.textContent = '額度充裕';
+        warn.classList.add('hidden');
+      }
+
+      ['food', 'living', 'fun'].forEach(k => {
+        const rem = b[k] - spent[k];
+        const pct = b[k] > 0 ? Math.min(Math.round((spent[k] / b[k]) * 100), 100) : (spent[k] > 0 ? 100 : 0);
+        const remEl = document.getElementById(`${k}Remaining`);
+        remEl.textContent = formatNum(rem);
+        document.getElementById(`${k}Spent`).textContent = formatNum(spent[k]);
+        document.getElementById(`${k}Budget`).textContent = formatNum(b[k]);
+        document.getElementById(`${k}Bar`).style.width = `${pct}%`;
+        remEl.classList.remove('text-emerald-600', 'text-amber-500', 'text-rose-600');
+        remEl.classList.add(rem < 0 ? 'text-rose-600' : (pct >= 80 ? 'text-amber-500' : 'text-emerald-600'));
+      });
+
+      renderExpenseList();
+    }
+
+    function renderExpenseList() {
+      const listEl = document.getElementById('expenseList');
+      const emptyEl = document.getElementById('emptyExpenseState');
+      const filtered = appState.expenses.filter(item => {
+        if (currentFilter === 'all') return true;
+        if (currentFilter === 'credit') return item.payment === 'credit';
+        return item.category === currentFilter;
+      });
+      document.getElementById('recordCount').textContent = filtered.length;
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = filtered.map(item => {
+        const meta = CATEGORY_META[item.category] || CATEGORY_META.living;
+        const isCredit = item.payment === 'credit';
+        const noteText = item.note ? escapeHtml(item.note) : meta.label;
+        return `
+          <li class="py-3 flex items-center justify-between gap-2 animate-item">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl ${meta.badgeClass} flex items-center justify-center text-lg shrink-0">${meta.icon}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-slate-800 truncate">${noteText}</span>
+                  ${isCredit
+                    ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-700 shrink-0">💳 刷卡</span>'
+                    : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 shrink-0">現金</span>'}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${meta.label} • ${formatDateTime(item.createdAt)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-slate-900">-${formatNum(item.amount)}</span>
+              <button type="button" onclick="deleteExpense('${item.id}')" class="w-8 h-8 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center">✕</button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+
+    window.deleteExpense = function(id) {
+      appState.expenses = appState.expenses.filter(e => e.id !== id);
+      saveState();
+      renderExpenses();
+      showToast('已刪除消費紀錄');
+    };
+
+    // Expense Form Events
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach(b => {
+          b.className = 'cat-btn py-2 px-2 rounded-2xl border-2 border-slate-100 bg-slate-50 text-slate-600 font-bold text-xs flex flex-col items-center gap-0.5 transition active:scale-95';
+        });
+        btn.className = `cat-btn active py-2 px-2 rounded-2xl border-2 ${CATEGORY_META[selectedCategory].activeBtnClass} font-bold text-xs flex flex-col items-center gap-0.5 transition active:scale-95`;
+      });
+    });
+
+    document.querySelectorAll('.pay-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedPayment = btn.dataset.pay;
+        document.querySelectorAll('.pay-btn').forEach(b => {
+          b.className = 'pay-btn py-2 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        });
+        btn.className = selectedPayment === 'credit'
+          ? 'pay-btn active py-2 rounded-xl bg-white text-indigo-600 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition'
+          : 'pay-btn active py-2 rounded-xl bg-white text-emerald-700 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition';
+      });
+    });
+
+    const amountInput = document.getElementById('amountInput');
+    const clearAmountBtn = document.getElementById('clearAmountBtn');
+    const syncClearBtn = () => {
+      clearAmountBtn.classList.toggle('hidden', !amountInput.value);
+      clearAmountBtn.classList.toggle('flex', Boolean(amountInput.value));
+    };
+    amountInput.addEventListener('input', syncClearBtn);
+    clearAmountBtn.addEventListener('click', () => { amountInput.value = ''; syncClearBtn(); amountInput.focus(); });
+    document.querySelectorAll('.quick-add-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        amountInput.value = (parseInt(amountInput.value, 10) || 0) + parseInt(btn.dataset.add, 10);
+        syncClearBtn();
+      });
+    });
+
+    document.getElementById('expenseForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = parseInt(amountInput.value, 10);
+      if (!amount || amount <= 0) return showToast('請輸入大於 0 的金額');
+      appState.expenses.unshift({
+        id: 'exp_' + Date.now(),
+        category: selectedCategory,
+        payment: selectedPayment,
+        amount,
+        note: document.getElementById('noteInput').value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      amountInput.value = '';
+      document.getElementById('noteInput').value = '';
+      syncClearBtn();
+      renderExpenses();
+      showToast(`已記下 NT$ ${formatNum(amount)}`);
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = b.dataset.filter === 'credit'
+            ? 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600 transition'
+            : 'filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 transition';
+        });
+        btn.className = btn.dataset.filter === 'credit'
+          ? 'filter-btn active shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white transition'
+          : 'filter-btn active shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition';
+        renderExpenseList();
+      });
+    });
+
+    // Budget Settings Modal Events
+    const sFood = document.getElementById('settingFood');
+    const sLiving = document.getElementById('settingLiving');
+    const sFun = document.getElementById('settingFun');
+    const updateBudgetPreview = () => {
+      document.getElementById('settingTotalPreview').textContent =
+        formatNum((parseInt(sFood.value, 10) || 0) + (parseInt(sLiving.value, 10) || 0) + (parseInt(sFun.value, 10) || 0));
+    };
+    [sFood, sLiving, sFun].forEach(el => el.addEventListener('input', updateBudgetPreview));
+
+    document.getElementById('openBudgetSettingsBtn').addEventListener('click', () => {
+      sFood.value = appState.budgets.food;
+      sLiving.value = appState.budgets.living;
+      sFun.value = appState.budgets.fun;
+      updateBudgetPreview();
+      openModal('budgetSettingsModal');
+    });
+    document.getElementById('restoreBudgetDefaultBtn').addEventListener('click', () => {
+      sFood.value = DEFAULT_STATE.budgets.food;
+      sLiving.value = DEFAULT_STATE.budgets.living;
+      sFun.value = DEFAULT_STATE.budgets.fun;
+      updateBudgetPreview();
+    });
+    document.getElementById('budgetSettingsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      appState.budgets = {
+        food: Math.max(0, parseInt(sFood.value, 10) || 0),
+        living: Math.max(0, parseInt(sLiving.value, 10) || 0),
+        fun: Math.max(0, parseInt(sFun.value, 10) || 0)
+      };
+      saveState();
+      closeModal('budgetSettingsModal');
+      renderExpenses();
+      showToast('已更新分類預算');
+    });
+
+    document.getElementById('resetMonthBtn').addEventListener('click', () => {
+      if (appState.expenses.length === 0) return showToast('目前沒有消費紀錄可清空');
+      openModal('confirmModal');
+    });
+    document.getElementById('executeResetBtn').addEventListener('click', () => {
+      appState.expenses = [];
+      saveState();
+      closeModal('confirmModal');
+      renderExpenses();
+      showToast('已清空本月消費紀錄');
+    });
+
+    // ================= TAB 2: EMERGENCY FUND =================
+    function renderEmergency() {
+      const emg = appState.emergency;
+      const current = emg.records.reduce((acc, r) => acc + (r.type === 'deposit' ? r.amount : -r.amount), 0);
+      const pct = emg.target > 0 ? Math.min(Math.round((Math.max(0, current) / emg.target) * 100), 100) : 0;
+      const gap = Math.max(0, emg.target - current);
+      const months = gap === 0 ? 0 : (emg.monthlyPlan > 0 ? Math.ceil(gap / emg.monthlyPlan) : '—');
+
+      document.getElementById('emgCurrentAmount').textContent = formatNum(current);
+      document.getElementById('emgTargetDisplay').textContent = formatNum(emg.target);
+      document.getElementById('emgPercentLabel').textContent = `${pct}%`;
+      document.getElementById('emgProgressBar').style.width = `${pct}%`;
+      document.getElementById('emgRemainingGoal').textContent = formatNum(gap);
+      document.getElementById('emgMonthlyDisplay').textContent = formatNum(emg.monthlyPlan);
+      document.getElementById('emgMonthsLeft').textContent = gap === 0 ? '🎉 已達標！' : `約 ${months} 個月`;
+
+      document.getElementById('emgRecordCount').textContent = emg.records.length;
+      const listEl = document.getElementById('emgList');
+      const emptyEl = document.getElementById('emptyEmgState');
+      if (emg.records.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = emg.records.map(r => {
+        const isDep = r.type === 'deposit';
+        return `
+          <li class="py-3 flex items-center justify-between gap-2 animate-item">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl ${isDep ? 'bg-teal-100 text-teal-700' : 'bg-rose-100 text-rose-700'} flex items-center justify-center text-base font-bold shrink-0">
+                ${isDep ? '＋' : '－'}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(r.note || (isDep ? '存入預備金' : '緊急提領'))}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTime(r.createdAt)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold ${isDep ? 'text-teal-600' : 'text-rose-600'}">${isDep ? '+' : '-'}${formatNum(r.amount)}</span>
+              <button type="button" onclick="deleteEmgRecord('${r.id}')" class="w-8 h-8 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center">✕</button>
+            </div>
+          </li>`;
+      }).join('');
+    }
+
+    window.deleteEmgRecord = function(id) {
+      appState.emergency.records = appState.emergency.records.filter(r => r.id !== id);
+      saveState();
+      renderEmergency();
+      showToast('已刪除預備金紀錄');
+    };
+
+    document.querySelectorAll('.emg-type-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedEmgType = btn.dataset.emgType;
+        document.querySelectorAll('.emg-type-btn').forEach(b => {
+          b.className = 'emg-type-btn py-2 rounded-xl text-slate-500 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        });
+        btn.className = selectedEmgType === 'deposit'
+          ? 'emg-type-btn active py-2 rounded-xl bg-white text-teal-700 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition'
+          : 'emg-type-btn active py-2 rounded-xl bg-white text-rose-600 shadow-sm text-xs font-bold flex items-center justify-center gap-1.5 transition';
+        const submitBtn = document.getElementById('emgSubmitBtn');
+        submitBtn.textContent = selectedEmgType === 'deposit' ? '確認存入' : '確認提領';
+        submitBtn.className = selectedEmgType === 'deposit'
+          ? 'w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 active:scale-[0.98] text-white font-bold text-sm shadow-md transition'
+          : 'w-full py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-bold text-sm shadow-md transition';
+      });
+    });
+
+    document.getElementById('emgQuickMonthlyBtn').addEventListener('click', () => {
+      document.getElementById('emgAmountInput').value = appState.emergency.monthlyPlan;
+      if (!document.getElementById('emgNoteInput').value) {
+        document.getElementById('emgNoteInput').value = '本月固定提撥';
+      }
+    });
+    document.querySelectorAll('.emg-quick-add').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById('emgAmountInput');
+        inp.value = (parseInt(inp.value, 10) || 0) + parseInt(btn.dataset.emgAdd, 10);
+      });
+    });
+
+    document.getElementById('emgForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const amount = parseInt(document.getElementById('emgAmountInput').value, 10);
+      if (!amount || amount <= 0) return showToast('請輸入大於 0 的金額');
+      appState.emergency.records.unshift({
+        id: 'emg_' + Date.now(),
+        type: selectedEmgType,
+        amount,
+        note: document.getElementById('emgNoteInput').value.trim(),
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      document.getElementById('emgAmountInput').value = '';
+      document.getElementById('emgNoteInput').value = '';
+      renderEmergency();
+      showToast(selectedEmgType === 'deposit' ? `已存入 NT$ ${formatNum(amount)}` : `已提領 NT$ ${formatNum(amount)}`);
+    });
+
+    document.getElementById('openEmgSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingEmgTarget').value = appState.emergency.target;
+      document.getElementById('settingEmgMonthly').value = appState.emergency.monthlyPlan;
+      openModal('emgSettingsModal');
+    });
+    document.getElementById('emgSettingsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      appState.emergency.target = Math.max(1000, parseInt(document.getElementById('settingEmgTarget').value, 10) || 130800);
+      appState.emergency.monthlyPlan = Math.max(100, parseInt(document.getElementById('settingEmgMonthly').value, 10) || 10422);
+      saveState();
+      closeModal('emgSettingsModal');
+      renderEmergency();
+      showToast('已更新緊急預備金目標');
+    });
+
+    // ================= TAB 3: DCA INVESTMENTS =================
+    function renderDca() {
+      const dca = appState.dca;
+      const totalInvested = dca.records.reduce((s, r) => s + r.amount, 0);
+      const monthInvested = dca.records.filter(r => isCurrentMonth(r.createdAt)).reduce((s, r) => s + r.amount, 0);
+
+      document.getElementById('dcaTotalInvested').textContent = formatNum(totalInvested);
+      document.getElementById('dcaMonthInvested').textContent = formatNum(monthInvested);
+      document.getElementById('dcaBudgetDisplay').textContent = formatNum(dca.monthlyBudget);
+
+      // Render Targets
+      const tList = document.getElementById('dcaTargetsList');
+      const tEmpty = document.getElementById('emptyTargetsState');
+      if (dca.targets.length === 0) {
+        tList.innerHTML = '';
+        tEmpty.classList.remove('hidden');
+      } else {
+        tEmpty.classList.add('hidden');
+        tList.innerHTML = dca.targets.map(t => {
+          const doneThisMonth = dca.records.some(r => r.targetId === t.id && isCurrentMonth(r.createdAt));
+          return `
+            <div class="p-3.5 rounded-2xl border ${doneThisMonth ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100 bg-slate-50'} flex flex-col gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="text-sm font-bold text-slate-800 truncate">${escapeHtml(t.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">每月 ${t.day} 日扣款 • <strong class="text-slate-700">NT$ ${formatNum(t.amount)}</strong></p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" onclick="openEditTarget('${t.id}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-500 text-xs flex items-center justify-center">✎</button>
+                  <button type="button" onclick="deleteTarget('${t.id}')" class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-rose-500 text-xs flex items-center justify-center">✕</button>
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="recordDcaDeduction('${t.id}')"
+                class="w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+                  doneThisMonth
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm'
+                }"
+              >
+                ${doneThisMonth ? '✓ 本月已扣款（點擊再加一筆）' : '＋ 本月已扣款（立即入帳）'}
+              </button>
+            </div>`;
+        }).join('');
+      }
+
+      // Render History
+      document.getElementById('dcaRecordCount').textContent = dca.records.length;
+      const hList = document.getElementById('dcaHistoryList');
+      const hEmpty = document.getElementById('emptyDcaHistoryState');
+      if (dca.records.length === 0) {
+        hList.innerHTML = '';
+        hEmpty.classList.remove('hidden');
+      } else {
+        hEmpty.classList.add('hidden');
+        hList.innerHTML = dca.records.map(r => `
+          <li class="py-3 flex items-center justify-between gap-2 animate-item">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-base shrink-0">📈</div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(r.targetName)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${formatDateTime(r.createdAt)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-sm font-extrabold text-indigo-700">+${formatNum(r.amount)}</span>
+              <button type="button" onclick="deleteDcaRecord('${r.id}')" class="w-8 h-8 rounded-full text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center">✕</button>
+            </div>
+          </li>`).join('');
+      }
+    }
+
+    window.recordDcaDeduction = function(targetId) {
+      const t = appState.dca.targets.find(x => x.id === targetId);
+      if (!t) return;
+      appState.dca.records.unshift({
+        id: 'dca_' + Date.now(),
+        targetId: t.id,
+        targetName: t.name,
+        amount: t.amount,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      renderDca();
+      showToast(`已紀錄扣款：${t.name} NT$ ${formatNum(t.amount)}`);
+    };
+
+    window.deleteDcaRecord = function(id) {
+      appState.dca.records = appState.dca.records.filter(r => r.id !== id);
+      saveState();
+      renderDca();
+      showToast('已刪除扣款紀錄');
+    };
+
+    window.deleteTarget = function(id) {
+      appState.dca.targets = appState.dca.targets.filter(t => t.id !== id);
+      saveState();
+      renderDca();
+      showToast('已移除投資標的');
+    };
+
+    window.openEditTarget = function(id) {
+      const t = appState.dca.targets.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('dcaTargetModalTitle').textContent = '編輯投資標的';
+      document.getElementById('editingTargetId').value = t.id;
+      document.getElementById('targetNameInput').value = t.name;
+      document.getElementById('targetAmountInput').value = t.amount;
+      document.getElementById('targetDayInput').value = t.day;
+      openModal('dcaTargetModal');
+    };
+
+    document.getElementById('openAddTargetBtn').addEventListener('click', () => {
+      document.getElementById('dcaTargetModalTitle').textContent = '新增投資標的';
+      document.getElementById('editingTargetId').value = '';
+      document.getElementById('targetNameInput').value = '';
+      document.getElementById('targetAmountInput').value = '';
+      document.getElementById('targetDayInput').value = '6';
+      openModal('dcaTargetModal');
+    });
+
+    document.getElementById('dcaTargetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('editingTargetId').value;
+      const name = document.getElementById('targetNameInput').value.trim();
+      const amount = Math.max(100, parseInt(document.getElementById('targetAmountInput').value, 10) || 0);
+      const day = Math.min(31, Math.max(1, parseInt(document.getElementById('targetDayInput').value, 10) || 1));
+
+      if (editId) {
+        const idx = appState.dca.targets.findIndex(x => x.id === editId);
+        if (idx > -1) appState.dca.targets[idx] = { ...appState.dca.targets[idx], name, amount, day };
+        showToast('已更新投資標的');
+      } else {
+        appState.dca.targets.push({ id: 't_' + Date.now(), name, amount, day });
+        showToast('已新增投資標的');
+      }
+      saveState();
+      closeModal('dcaTargetModal');
+      renderDca();
+    });
+
+    document.getElementById('openDcaBudgetBtn').addEventListener('click', () => {
+      document.getElementById('settingDcaBudget').value = appState.dca.monthlyBudget;
+      openModal('dcaBudgetModal');
+    });
+    document.getElementById('dcaBudgetForm').addEventListener('submit', e => {
+      e.preventDefault();
+      appState.dca.monthlyBudget = Math.max(0, parseInt(document.getElementById('settingDcaBudget').value, 10) || 0);
+      saveState();
+      closeModal('dcaBudgetModal');
+      renderDca();
+      showToast('已更新每月定期定額預算');
+    });
+
+    // ================= BACKUP / RESTORE (JSON) =================
+    document.getElementById('openBackupBtn').addEventListener('click', () => openModal('backupModal'));
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      try {
+        const dataStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `財務管理備份_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('已下載 JSON 備份檔');
+      } catch (err) {
+        showToast('匯出失敗，請稍後再試');
+      }
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.budgets || !parsed.emergency || !parsed.dca) {
+            throw new Error('格式不符');
+          }
+          appState = parsed;
+          saveState();
+          renderAll();
+          closeModal('backupModal');
+          showToast('✓ 已成功還原所有分頁資料');
+        } catch (err) {
+          showToast('檔案格式錯誤，請選擇正確的 JSON 備份檔');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function renderAll() {
+      renderExpenses();
+      renderEmergency();
+      renderDca();
+    }
+
+    // Boot
+    renderAll();
+  </script>
+</body>
+</html>
